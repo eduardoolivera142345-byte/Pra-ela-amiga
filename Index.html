@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Sophia 💜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #09060d;
+      --bg-card: rgba(24, 15, 36, 0.72);
+      --purple-main: #9d4edd;
+      --purple-glow: #c77dff;
+      --lilac-soft: #e0aaff;
+      --pink-accent: #ff758f;
+      --text-white: #f8f5ff;
+      --text-muted: rgba(248, 245, 255, 0.55);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      font-family: 'Outfit', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #hearts-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* ---------------- TELA 1: ENTRADA ---------------- */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1f1135 0%, #09060d 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 30;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .theme-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(157, 78, 221, 0.16);
+      border: 1px solid rgba(224, 170, 255, 0.35);
+      color: var(--lilac-soft);
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      box-shadow: 0 0 25px rgba(157, 78, 221, 0.25);
+    }
+
+    .intro-title {
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #ffffff 20%, var(--lilac-soft) 60%, var(--pink-accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-sub {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 340px;
+      margin-bottom: 34px;
+      line-height: 1.5;
+    }
+
+    #start-btn {
+      background: linear-gradient(135deg, var(--purple-main), #6a1b9a);
+      color: #fff;
+      border: 1px solid rgba(224, 170, 255, 0.45);
+      padding: 16px 38px;
+      border-radius: 999px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(157, 78, 221, 0.55);
+      animation: pulseBtn 2s infinite;
+      transition: transform 0.2s ease;
+    }
+
+    #start-btn:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 22px rgba(157, 78, 221, 0.45); }
+      50% { box-shadow: 0 0 42px rgba(199, 125, 255, 0.85); }
+    }
+
+    /* ---------------- TELA 2: LOADING CORAÇÕES ---------------- */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1a0d2e 0%, #07040b 85%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      padding: 24px;
+    }
+
+    #loading-screen.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loader-heart {
+      font-size: 3.4rem;
+      animation: heartbeat 0.9s infinite ease-in-out;
+      filter: drop-shadow(0 0 22px rgba(199, 125, 255, 0.85));
+      margin-bottom: 18px;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.24); }
+      60% { transform: scale(1.08); }
+    }
+
+    .loading-text {
+      font-size: 1.05rem;
+      color: var(--lilac-soft);
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .progress-track {
+      width: min(280px, 80vw);
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(224, 170, 255, 0.25);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple-main), var(--lilac-soft), var(--pink-accent));
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .progress-percent {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ---------------- TELA 3: EXPERIÊNCIA PRINCIPAL ---------------- */
+    #main-experience {
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      position: relative;
+      z-index: 2;
+      padding-bottom: 60px;
+    }
+
+    #main-experience.visible {
+      opacity: 1;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: -20px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(36px) brightness(0.28) saturate(1.4);
+      z-index: 0;
+      transition: background-image 1.2s ease-in-out;
+    }
+
+    .container {
+      position: relative;
+      z-index: 3;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .top-header {
+      text-align: center;
+      padding-top: 6px;
+    }
+
+    .top-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--pink-accent);
+      background: rgba(255, 117, 143, 0.12);
+      border: 1px solid rgba(255, 117, 143, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .top-header h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 24px rgba(157, 78, 221, 0.45);
+    }
+
+    .photo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1.5px solid rgba(224, 170, 255, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(157, 78, 221, 0.25);
+      background: #130b1f;
+    }
+
+    .slide-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 1.4s ease-in-out, transform 6.5s ease-out;
+    }
+
+    .slide-img.active {
+      opacity: 1;
+      transform: scale(1.09);
+    }
+
+    .photo-gradient-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(9, 6, 13, 0.92) 0%,
+        rgba(9, 6, 13, 0.25) 45%,
+        rgba(9, 6, 13, 0.15) 100%
+      );
+      pointer-events: none;
+    }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .caption-pill {
+      background: rgba(18, 10, 28, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(224, 170, 255, 0.28);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: var(--lilac-soft);
+      font-weight: 500;
+    }
+
+    .slide-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      width: 20px;
+      border-radius: 999px;
+      background: var(--lilac-soft);
+      box-shadow: 0 0 10px var(--purple-glow);
+    }
+
+    .vibe-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(224, 170, 255, 0.25);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .song-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .song-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .song-info p {
+      font-size: 0.82rem;
+      color: var(--lilac-soft);
+      margin-top: 2px;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .equalizer.paused .eq-bar {
+      animation: none;
+      height: 4px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      background: var(--pink-accent);
+      border-radius: 3px;
+      animation: eqAnim 0.8s infinite ease-in-out alternate;
+    }
+
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; background: var(--lilac-soft); }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; background: var(--purple-glow); }
+    .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+
+    @keyframes eqAnim {
+      0% { height: 4px; }
+      100% { height: 18px; }
+    }
+
+    #toggle-audio-btn {
+      background: rgba(157, 78, 221, 0.2);
+      border: 1px solid rgba(224, 170, 255, 0.35);
+      color: var(--lilac-soft);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quote-rotator {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    #rotating-quote {
+      font-size: clamp(1.25rem, 4.8vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.3;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(199, 125, 255, 0.55);
+      transition: opacity 0.4s ease;
+    }
+
+    .traits-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .trait-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(224, 170, 255, 0.2);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .trait-icon {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .trait-card h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--lilac-soft);
+      margin-bottom: 4px;
+    }
+
+    .trait-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .letter-card {
+      background: linear-gradient(160deg, rgba(34, 18, 54, 0.85), rgba(16, 10, 26, 0.9));
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 117, 143, 0.3);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .letter-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--lilac-soft);
+      margin-bottom: 14px;
+    }
+
+    .letter-card p {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: rgba(248, 245, 255, 0.88);
+      margin-bottom: 14px;
+    }
+
+    .signature {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(224, 170, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .signature span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .signature strong {
+      font-size: 1.15rem;
+      color: var(--pink-accent);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hearts-canvas"></canvas>
+
+  <audio id="bg-music" src="./musica.mp3" preload="auto" loop></audio>
+
+  <section id="intro-screen">
+    <div class="theme-badge">🖤💜 Especial para Sophia 💜🖤</div>
+    <h1 class="intro-title">Um presente para<br>Sophia</h1>
+    <p class="intro-sub">Aumenta o som e aperta o botão abaixo. Preparei algo especial só pra você assistir.</p>
+    <button id="start-btn">Abrir presente 💜</button>
+  </section>
+
+  <section id="loading-screen">
+    <div class="loader-heart">💜</div>
+    <p class="loading-text" id="loading-status">Preparando algo especial pra Sophia...</p>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-percent" id="progress-percent">0%</div>
+  </section>
+
+  <main id="main-experience">
+    <div class="ambient-bg" id="ambient-bg"></div>
+
+    <div class="container">
+      <header class="top-header">
+        <span class="top-tag">fofa & Corajosa 🖤💜</span>
+        <h1>Sophia</h1>
+      </header>
+
+      <div class="photo-stage">
+        <img src="./foto1.jpg" alt="Sophia 1" class="slide-img active" />
+        <img src="./foto2.jpg" alt="Sophia 2" class="slide-img" />
+        <img src="./foto3.jpg" alt="Sophia 3" class="slide-img" />
+        <div class="photo-gradient-overlay"></div>
+
+        <div class="photo-caption">
+          <div class="caption-pill" id="photo-phrase">Jeito fofo, coração gigante 💜</div>
+          <div class="slide-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <section class="vibe-card">
+        <div class="song-header">
+          <div class="song-info">
+            <h3>Garotas Não Merecem Chorar</h3>
+            <p>Luan Santana</p>
+          </div>
+          <div class="controls-right">
+            <div class="equalizer" id="equalizer">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+            <button id="toggle-audio-btn" type="button">Pausar</button>
+          </div>
+        </div>
+
+        <div class="quote-rotator">
+          <p id="rotating-quote">Você tem um brilho que não precisa de esforço pra encantar 💜</p>
+        </div>
+      </section>
+
+      <section class="traits-grid">
+        <div class="trait-card">
+          <span class="trait-icon">🦋</span>
+          <h4>Jeito Sophia</h4>
+          <p>Uma leveza rara que deixa qualquer momento mais bonito e tranquilo.</p>
+        </div>
+        <div class="trait-card">
+          <span class="trait-icon">⚡</span>
+          <h4>Corajosa</h4>
+          <p>Encara tudo de cabeça erguida sem perder a essência e o brilho próprio.</p>
+        </div>
+      </section>
+
+      <article class="letter-card">
+        <h2>Pra você nunca esquecer, Sophia</h2>
+        <p>
+          Nem sempre a gente para pra dizer o quanto alguém faz diferença, mas você merece ouvir isso hoje.
+          Você tem uma mistura rara: um jeito doce, leve e fofo, ao mesmo tempo em que carrega uma coragem enorme por dentro.
+        </p>
+        <p>
+          Que você nunca duvide do seu valor nem deixe nada apagar esse seu jeito único de ser.
+          Garotas incríveis como você merecem sempre o melhor — sorrisos sinceros, paz e gente que saiba valorizar quem você é.
+        </p>
+
+        <div class="signature">
+          <span>Com carinho,</span>
+          <strong>Eduardo 💜</strong>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const CHORUS_START_SECOND = 48;
+
+    const canvas = document.getElementById('hearts-canvas');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+    let heartSpeedMultiplier = 1;
+    let maxHearts = 28;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const heartColors = ['#9d4edd', '#c77dff', '#e0aaff', '#ff758f', '#7b2cbf'];
+
+    class HeartParticle {
+      constructor(burst = false) {
+        this.reset(burst);
+      }
+
+      reset(burst = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = burst ? Math.random() * canvas.height : canvas.height + 20 + Math.random() * 80;
+        this.size = 10 + Math.random() * 16;
+        this.speedY = (0.7 + Math.random() * 1.4) * heartSpeedMultiplier;
+        this.speedX = (Math.random() - 0.5) * 0.8;
+        this.alpha = 0.45 + Math.random() * 0.5;
+        this.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+        this.wobble = Math.random() * Math.PI * 2;
+      }
+
+      update() {
+        this.wobble += 0.03;
+        this.y -= this.speedY;
+        this.x += Math.sin(this.wobble) * 0.6 + this.speedX;
+        if (this.y < -30) {
+          this.reset(false);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 12;
+
+        const s = this.size;
+        const x = this.x;
+        const y = this.y;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y + s * 0.3);
+        ctx.bezierCurveTo(x, y, x - s * 0.5, y, x - s * 0.5, y + s * 0.3);
+        ctx.bezierCurveTo(x - s * 0.5, y + s * 0.6, x, y + s * 0.85, x, y + s);
+        ctx.bezierCurveTo(x, y + s * 0.85, x + s * 0.5, y + s * 0.6, x + s * 0.5, y + s * 0.3);
+        ctx.bezierCurveTo(x + s * 0.5, y, x, y, x, y + s * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function initHearts(count, burst = false) {
+      hearts = [];
+      for (let i = 0; i < count; i++) {
+        hearts.push(new HeartParticle(burst));
+      }
+    }
+
+    function animateHearts() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      while (hearts.length < maxHearts) {
+        hearts.push(new HeartParticle(false));
+      }
+      hearts.forEach(h => {
+        h.update();
+        h.draw();
+      });
+      requestAnimationFrame(animateHearts);
+    }
+
+    initHearts(22, true);
+    animateHearts();
+
+    const audio = document.getElementById('bg-music');
+    const toggleAudioBtn = document.getElementById('toggle-audio-btn');
+    const equalizer = document.getElementById('equalizer');
+
+    toggleAudioBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        toggleAudioBtn.textContent = 'Pausar';
+        equalizer.classList.remove('paused');
+      } else {
+        audio.pause();
+        toggleAudioBtn.textContent = 'Tocar';
+        equalizer.classList.add('paused');
+      }
+    });
+
+    const slides = document.querySelectorAll('.slide-img');
+    const dots = document.querySelectorAll('.dot');
+    const ambientBg = document.getElementById('ambient-bg');
+    const photoPhrase = document.getElementById('photo-phrase');
+    const rotatingQuote = document.getElementById('rotating-quote');
+
+    const phrases = [
+      "Jeito fofo, coração gigante 💜",
+      "Corajosa em cada detalhe 🖤",
+      "Brilho próprio que ninguém apaga ✨"
+    ];
+
+    const quotes = [
+      "Você tem um brilho que não precisa de esforço pra encantar 💜",
+      "Ser fofa e corajosa ao mesmo tempo é a sua maior marca ✨",
+      "Quem conhece o seu valor sabe o quanto você é especial 🖤"
+    ];
+
+    let currentSlide = 0;
+    ambientBg.style.backgroundImage = `url('./foto1.jpg')`;
+
+    function startSlideshow() {
+      setInterval(() => {
+        slides[currentSlide].classList.remove('active');
+        dots[currentSlide].classList.remove('active');
+
+        currentSlide = (currentSlide + 1) % slides.length;
+
+        slides[currentSlide].classList.add('active');
+        dots[currentSlide].classList.add('active');
+        photoPhrase.textContent = phrases[currentSlide];
+        ambientBg.style.backgroundImage = `url('./foto${currentSlide + 1}.jpg')`;
+
+        rotatingQuote.style.opacity = '0';
+        setTimeout(() => {
+          rotatingQuote.textContent = quotes[currentSlide];
+          rotatingQuote.style.opacity = '1';
+        }, 250);
+      }, 4800);
+    }
+
+    const startBtn = document.getElementById('start-btn');
+    const introScreen = document.getElementById('intro-screen');
+    const loadingScreen = document.getElementById('loading-screen');
+    const mainExperience = document.getElementById('main-experience');
+    const progressFill = document.getElementById('progress-fill');
+    const progressPercent = document.getElementById('progress-percent');
+    const loadingStatus = document.getElementById('loading-status');
+
+    startBtn.addEventListener('click', () => {
+      audio.currentTime = CHORUS_START_SECOND;
+      audio.play().catch(() => {});
+
+      introScreen.classList.add('hidden');
+      loadingScreen.classList.add('active');
+
+      maxHearts = 65;
+      heartSpeedMultiplier = 2.4;
+      initHearts(65, true);
+
+      let progress = 0;
+      const loadingInterval = setInterval(() => {
+        progress += 2;
+        progressFill.style.width = `${progress}%`;
+        progressPercent.textContent = `${progress}%`;
+
+        if (progress === 36) loadingStatus.textContent = "Carregando lembranças da Sophia 💜";
+        if (progress === 72) loadingStatus.textContent = "Preparando a trilha sonora ✨";
+
+        if (progress >= 100) {
+          clearInterval(loadingInterval);
+          setTimeout(() => {
+            loadingScreen.classList.remove('active');
+            mainExperience.classList.add('visible');
+
+            maxHearts = 32;
+            heartSpeedMultiplier = 1;
+            startSlideshow();
+          }, 450);
+        }
+      }, 65);
+    });
+  </script>
+</body>
+</html>
+
